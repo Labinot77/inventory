@@ -1,0 +1,942 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Robijn Inventory</title>
+    <meta name="referrer" content="no-referrer">
+    <link rel="stylesheet" href="./css/main.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+</head>
+<body>
+    <div class="inventory-hotbar"></div>
+    <div class="inventory-boxbar">
+        <div class="inventory-boxbar-slot">
+            <div class="inventory-slot-text">Added 3x</div>
+            <div class="inventory-slot-name">Sandwich</div>
+            <div class="inventory-slot-image" style="background-image: url('./images/f_sandwich.png')"></div>
+        </div>
+    </div>
+
+    <div class="inventory-wrapper">
+        <div class="logs"></div>
+        <div class="inventory-slot-hover"></div>
+
+        <div class="drag-item inventory-box-slot"></div>
+
+        <div class="containers-wrapper">
+            <div inventory-name="player" id="player-inventory" class="inventory-box">
+                <div class="inventory-box-header">
+                    <div class="inventory-box-header-name">Player</div>
+                    <div class="inventory-box-header-weight"><span>0</span>/250</div>
+                    <div class="inventory-box-header-weightbar"><div class="weightbar-fill" style="width: 0%;"></div></div>
+                </div>
+                <div class="inventory-box-slots"></div>
+            </div>
+
+            <div class="actions-wrapper">
+                <div class="inventory-actions">
+                    <input tabindex="-1" type="number" id="inventory-move-amount" max="9999" min="0" placeholder="Aantal">
+                    <button class="inventory-actions-btn" id="inventory-use" style="margin: 0.5vh 0;"></button>
+                    <button class="inventory-actions-btn" id="inventory-close">Sluiten</button>
+                </div>
+            </div>
+
+            <div inventory-name="other" id="secondary-inventory" class="inventory-box">
+                <div class="inventory-box-header">
+                    <div class="inventory-box-header-name">Ground</div>
+                    <div class="inventory-box-header-weight"><span>0</span>/250</div>
+                    <div class="inventory-box-header-weightbar"><div class="weightbar-fill" style="width: 0%;"></div></div>
+                </div>
+                <div class="inventory-box-cash">Je hebt <span>69</span> om te spenderen</div>
+                <div class="inventory-box-slots"></div>
+            </div>
+        </div>
+
+        <div class="inventory-bottom-actions">
+            <div id="inventory-action-help" class="inventory-bottom-actions-button">?</div>
+        </div>
+
+        <div class="inventory-help-menu">
+            <h3>Over:</h3>
+            <p>
+                Om een volle stack te verplaatsen, moet je ervoor zorgen dat "AANTAL" leeg of groter is dan de volledige stack.<br />
+                Gebruik je muiswiel om het bedrag in te stellen dat je wilt verplaatsen. Je kan dit doen tijdens het tijdens en vooraf het slepen.<br />
+                Om een item te <strong>GEBRUIKEN</strong> sleep je de item naar het "GEBRUIKEN" handje.<br />
+            </p>
+            <h3>Keybinds:</h3>
+            <ul>
+                <li>Shift + Click: Stuurt de helft van de stack naar de andere inventory.</li>
+                <li>Ctrl + Click: Stuur het aantal ingevuld in "AANTAL" naar de andere inventory</li>
+                <li>Left Click: Item Slepen</li>
+                <li>Middle Click: Fast-Use Item</li>
+                <hr />
+                <li>C: Zet "AANTAL" leeg.</li>
+                <li>Ctrl + C: Kopieer item data</li>
+            </ul>
+            <h3>Winkels:</h3>
+            <p>Zet het aantal dat je wilt kopen in "AANTAL" en sleep dan de item naar je inventory.</p>
+            <h3>Crafting:</h3>
+            <p>
+                Het is altijd handig om de benodigheden te onthouden.<br />
+                Bij het craften moet je het exacte aantal invoeren dat je kunt craften, als je meer wilt craften dan er in de crafting bench zit, zal het de maximale maken dat de crafting bench heeft.
+            </p>
+            <h3>Item Levensduur:</h3>
+            <p>
+                Bijna alle items zullen rotten <i>(inclusief wapens)</i>.<br />
+                De balk onder elk item wordt langzaam kleiner naarmate het meer vergaat en uiteindelijk vervaagt tot een roodachtige kleur. Zodra een item volledig is vernietigd, zal de gehele slot een rode achtergrond hebben.
+            </p>
+        </div>
+    </div>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/main.js"></script>
+    <script src="./js/utils.js"></script>
+    <script src="./js/draghandler.js"></script>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>FW Inventory</title>
+    <meta name="referrer" content="no-referrer">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            /* panels */
+            --col-panel:      rgba(20, 21, 35, 0.98);
+            --col-panel-slot: rgba(30, 32, 50, 0.9);
+
+            /* slots */
+            --col-slot:       rgba(255,255,255,0.035);
+            --col-slot-h:     rgba(255,255,255,0.07);
+            --col-border:     rgba(255,255,255,0.07);
+            --col-border-h:   rgba(0,248,185,0.3);
+
+            /* accent */
+            --col-teal:       #00f8b9;
+            --col-teal-dim:   rgba(0,248,185,0.12);
+
+            /* text */
+            --col-text:       #e8e8f0;
+            --col-muted:      rgba(255,255,255,0.38);
+
+            /* status */
+            --col-danger:     #ef4444;
+            --col-warn:       #f59e0b;
+
+            /* rarity colors (match screenshot) */
+            --rar-common:     rgba(255,255,255,0.5);
+            --rar-uncommon:   #4ade80;
+            --rar-rare:       #60a5fa;
+            --rar-epic:       #a855f7;
+            --rar-unique:     #f97316;
+            --rar-legendary:  #facc15;
+
+            --font-ui:   'Rajdhani', sans-serif;
+            --font-mono: 'Share Tech Mono', monospace;
+        }
+
+        body { width:100vw; height:100vh; overflow:hidden; user-select:none; font-family:var(--font-ui); background:transparent; }
+        *:focus { outline:none; }
+
+        /* ══ WRAPPER ══ */
+        .inventory-wrapper {
+            /* display: none; */
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(4, 4, 12, 0.7);
+            backdrop-filter: blur(3px);
+        }
+
+        /* ══ TAB BAR ══ */
+        .tab-bar {
+            position: fixed; top: 14px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; z-index: 300;
+        }
+
+        .tab-btn {
+            padding: 7px 26px;
+            font-family: var(--font-ui); font-size: 11px; font-weight: 700;
+            letter-spacing: 2px; text-transform: uppercase;
+            color: var(--col-muted);
+            background: rgba(14,15,26,0.95);
+            border: 1px solid var(--col-border);
+            cursor: pointer; position: relative;
+            transition: color 0.15s, background 0.15s;
+        }
+
+        .tab-btn + .tab-btn { border-left: none; }
+        .tab-btn:hover { color: var(--col-text); }
+        .tab-btn.active { color: var(--col-teal); background: rgba(20,21,35,0.98); border-color: rgba(0,248,185,0.18); }
+        .tab-btn.active::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--col-teal); }
+
+        .tab-key { font-family:var(--font-mono); font-size:8px; color:rgba(255,255,255,0.2); margin-right:6px; }
+
+        /* ══ SCREEN ══ */
+        .inventory-screen {
+            display: flex; width:100%; height:100%;
+            padding: 50px 14px 14px;
+            align-items: stretch; justify-content: space-between;
+            perspective: 1800px; perspective-origin: 50% 45%;
+        }
+
+        /* ══ PANELS ══ */
+        .left-panel {
+            display: flex; flex-direction: column; gap: 6px;
+            width: 310px; min-width: 310px; height: 100%;
+            transform: rotateY(5deg); transform-origin: left center; transform-style: preserve-3d;
+        }
+
+        .right-panel {
+            display: flex; flex-direction: column; gap: 6px;
+            width: 310px; min-width: 310px; height: 100%;
+            transform: rotateY(-5deg); transform-origin: right center; transform-style: preserve-3d;
+        }
+
+        .right-tab-panel { display:none; flex-direction:column; gap:6px; height:100%; width:100%; }
+        .right-tab-panel.active { display:flex; }
+
+        /* ══ INV BOX — matches the screenshot card style ══ */
+        .inv-box {
+            display: flex; flex-direction: column;
+            background: var(--col-panel);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 6px;
+            min-height: 0; position: relative; overflow: hidden;
+            transition: flex 0.35s cubic-bezier(.4,0,.2,1);
+        }
+
+        .inv-box.player-inv   { flex: 1.5; }
+        .inv-box.backpack-inv { flex: 1; }
+        .inv-box.ground-inv   { flex: 1; }
+
+        /* Collapsed backpack */
+        .inv-box.backpack-inv.collapsed                          { flex: 0 0 44px; }
+        .inv-box.backpack-inv.collapsed .inventory-box-slots     { display: none; }
+        .inv-box.backpack-inv.collapsed .inv-header              { border-bottom: none; }
+        .inv-box.backpack-inv.collapsed .inv-weightbar-row       { display: none; }
+
+        /* ══ HEADER — matches screenshot large bold title + lock icon + weight ══ */
+        .inv-header {
+            padding: 10px 14px 0;
+            flex-shrink: 0;
+        }
+
+        .inv-header-top {
+            display: flex; align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .inv-title-row { display: flex; align-items: center; gap: 8px; }
+
+        /* Big title like "Pocket" / "Backpacks" in the screenshot */
+        .inv-title {
+            font-family: var(--font-ui);
+            font-size: 18px; font-weight: 700;
+            color: var(--col-text);
+            letter-spacing: 0.5px;
+            line-height: 1;
+        }
+
+        /* Lock icon + weight beside title */
+        .inv-header-meta {
+            display: flex; align-items: center; gap: 5px;
+            font-family: var(--font-mono); font-size: 11px; color: var(--col-muted);
+        }
+
+        .inv-header-meta svg { width:12px; height:12px; fill:var(--col-muted); flex-shrink:0; }
+
+        /* Collapse chevron (top-right, like screenshot "v") */
+        .inv-collapse-btn {
+            background: none; border: none;
+            color: var(--col-muted); cursor: pointer;
+            font-family: var(--font-ui); font-size: 18px; line-height: 1;
+            padding: 0 2px;
+            transition: color 0.15s;
+        }
+        .inv-collapse-btn:hover { color: var(--col-teal); }
+
+        /* Weight bar — thick teal bar like in screenshot */
+        .inv-weightbar-row { padding: 0 14px 10px; }
+
+        .weightbar {
+            width: 100%; height: 4px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 2px; overflow: hidden;
+        }
+
+        .weightbar-fill {
+            height: 100%; background: var(--col-teal);
+            border-radius: 2px;
+            transition: width 0.7s ease, background 0.4s;
+        }
+
+        .weightbar-fill.warn { background: var(--col-warn); }
+        .weightbar-fill.full { background: var(--col-danger); }
+
+        /* Divider line above slot grid */
+        .inv-grid-divider {
+            height: 1px; background: rgba(255,255,255,0.06); margin: 0;
+        }
+
+        /* ══ SLOT GRID ══ */
+        .inventory-box-slots {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            padding: 8px 10px 10px;
+            overflow-y: auto; overflow-x: hidden;
+            flex: 1; min-height: 0;
+        }
+
+        .inventory-box-slots::-webkit-scrollbar       { width: 4px; }
+        .inventory-box-slots::-webkit-scrollbar-track { background: transparent; }
+        .inventory-box-slots::-webkit-scrollbar-thumb { background: rgba(100,120,185,0.35); border-radius: 2px; }
+
+        /* ══ SLOT — large, reference-style ══ */
+        .inventory-box-slot {
+            position: relative;
+            aspect-ratio: 1/1;
+            background: var(--col-slot);
+            border: 1px solid var(--col-border);
+            border-radius: 3px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.15s, border-color 0.15s;
+            overflow: hidden;
+        }
+
+        .inventory-box-slot:hover           { background: var(--col-slot-h); border-color: rgba(255,255,255,0.15); }
+        .inventory-box-slot.dragging-source { opacity: 0.35; border-style: dashed; border-color: var(--col-teal); }
+        .inventory-box-slot.drop-target     { background: var(--col-teal-dim); border-color: var(--col-teal); }
+
+        /* Rarity left border — applied by JS via data-rarity or class */
+        .inventory-box-slot.rarity-common    { border-left: 2px solid var(--rar-common); }
+        .inventory-box-slot.rarity-uncommon  { border-left: 2px solid var(--rar-uncommon); background: rgba(74,222,128,0.04); }
+        .inventory-box-slot.rarity-rare      { border-left: 2px solid var(--rar-rare);     background: rgba(96,165,250,0.04); }
+        .inventory-box-slot.rarity-epic      { border-left: 2px solid var(--rar-epic);     background: rgba(168,85,247,0.06); }
+        .inventory-box-slot.rarity-unique    { border-left: 2px solid var(--rar-unique);   background: rgba(249,115,22,0.06); }
+        .inventory-box-slot.rarity-legendary { border-left: 2px solid var(--rar-legendary);background: rgba(250,204,21,0.05); }
+
+        /* Selected / active slot */
+        .inventory-box-slot.selected { border-color: var(--col-teal) !important; background: var(--col-teal-dim) !important; }
+
+        /* ── Slot top-left: qty + weight ── */
+        .slot-topleft {
+            position: absolute; top: 4px; left: 5px;
+            display: flex; flex-direction: column; gap: 0;
+            pointer-events: none; line-height: 1.2;
+        }
+
+        .slot-qty {
+            font-family: var(--font-mono); font-size: 9px;
+            color: rgba(255,255,255,0.85); font-weight: 700;
+        }
+
+        .slot-weight {
+            font-family: var(--font-mono); font-size: 8px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* ── Slot top-right: rarity label ── */
+        .slot-rarity {
+            position: absolute; top: 4px; right: 5px;
+            font-family: var(--font-mono); font-size: 8px; font-weight: 700;
+            letter-spacing: 0.5px; text-transform: uppercase;
+            pointer-events: none; opacity: 0.9;
+        }
+
+        .slot-rarity.common    { color: var(--rar-common); }
+        .slot-rarity.uncommon  { color: var(--rar-uncommon); }
+        .slot-rarity.rare      { color: var(--rar-rare); }
+        .slot-rarity.epic      { color: var(--rar-epic); }
+        .slot-rarity.unique    { color: var(--rar-unique); }
+        .slot-rarity.legendary { color: var(--rar-legendary); }
+
+        /* ── Item image ── */
+        .inventory-slot-image {
+            position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%);
+            width: 55%; height: 55%;
+            background-size: contain; background-repeat: no-repeat; background-position: center;
+            pointer-events: none;
+        }
+
+        /* ── Slot bottom: name + quality bar ── */
+        .slot-bottom {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            pointer-events: none;
+        }
+
+        /* Item name — bottom-left, bold, uppercase like screenshot */
+        .inventory-slot-name {
+            display: block;
+            padding: 2px 5px 3px;
+            font-family: var(--font-ui); font-size: 8.5px; font-weight: 700;
+            letter-spacing: 0.8px; text-transform: uppercase;
+            color: rgba(255,255,255,0.82);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            text-align: left;
+            background: rgba(0,0,0,0.35);
+        }
+
+        /* Quality/durability bar at very bottom */
+        .inventory-slot-quality {
+            display: block; height: 2px;
+            background: var(--col-teal);
+            transition: width 0.5s, background 0.4s;
+        }
+
+        .inventory-slot-quality.warn   { background: var(--col-warn); }
+        .inventory-slot-quality.broken { background: var(--col-danger); width: 100% !important; }
+
+        /* Broken red overlay */
+        .inventory-box-slot.broken-item::after {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(99,35,35,0.15); pointer-events: none;
+        }
+
+        /* ── Legacy compat classes ── */
+        .inventory-slot-bind {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-ui); font-size: 3.2vh; font-weight: 300;
+            color: rgba(255,255,255,0.06); pointer-events: none;
+        }
+
+        .inventory-slot-info { display: none; } /* replaced by slot-topleft */
+
+        .inventory-slot-price, .inventory-slot-cost {
+            position: absolute; left: 0; right: 0; bottom: 20px;
+            font-family: var(--font-mono); font-size: 8px; color: #95ef77;
+            text-align: center; padding: 1px; background: rgba(11,12,19,0.8); pointer-events: none; z-index: 3;
+        }
+
+        /* ══ CASH ══ */
+        .inventory-box-cash {
+            display: none; padding: 3px 14px;
+            font-family: var(--font-mono); font-size: 10px; color: var(--col-muted);
+            border-bottom: 1px solid var(--col-border);
+        }
+        .inventory-box-cash span { color: #95ef77; }
+
+        /* ══════════════════════════════════════
+           UTILITY PANEL
+        ══════════════════════════════════════ */
+        .utility-panel-inner { display:flex; flex-direction:column; gap:6px; height:100%; }
+
+        .util-box {
+            background: var(--col-panel); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 6px; position: relative; overflow: hidden; flex-shrink: 0;
+        }
+
+        .util-header {
+            padding: 10px 14px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .util-title {
+            font-family: var(--font-ui); font-size: 18px; font-weight: 700;
+            color: var(--col-text); letter-spacing: 0.5px;
+        }
+
+        .util-subtitle { font-family: var(--font-mono); font-size: 10px; color: var(--col-muted); }
+
+        /* Hotbar row */
+        .util-hotbar-slots {
+            display: flex; gap: 6px; padding: 10px 12px;
+            align-items: center; justify-content: center;
+        }
+
+        .util-slot {
+            position: relative; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            background: var(--col-slot); border: 1px solid var(--col-border);
+            border-radius: 3px; cursor: pointer; overflow: hidden;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .util-slot:hover          { background: var(--col-slot-h); border-color: rgba(255,255,255,0.15); }
+        .util-slot.hotbar-slot    { width: 72px; height: 72px; }
+        .util-slot.gun-slot       { height: 80px; width: 100%; }
+        .util-slot.equip-slot     { height: 70px; width: 100%; }
+        .util-slot.backpack-slot  { height: 52px; width: 100%; }
+
+        .util-slot .bind-num {
+            position: absolute; top: 4px; left: 6px;
+            font-family: var(--font-mono); font-size: 9px; color: rgba(255,255,255,0.2);
+            line-height: 1; pointer-events: none;
+        }
+
+        .util-slot-icon { font-size: 22px; opacity: 0.1; pointer-events: none; transition: opacity 0.15s; }
+        .util-slot:hover .util-slot-icon { opacity: 0.18; }
+
+        .util-slot-label {
+            position: absolute; bottom: 4px; left: 0; right: 0;
+            font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 0.5px;
+            text-transform: uppercase; color: rgba(255,255,255,0.2); text-align: center; pointer-events: none;
+        }
+
+        .util-equip-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 6px; padding: 10px 12px;
+        }
+
+        .armor-bar { position:absolute; bottom:0; left:0; right:0; height:2px; background:rgba(255,255,255,0.06); }
+        .armor-fill { height:100%; width:0%; background:#60a5fa; transition:width 0.6s; }
+
+        .util-backpack-box {
+            background: var(--col-panel); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 6px; position: relative; overflow: hidden;
+            flex: 1; min-height: 0; display: flex; flex-direction: column;
+        }
+
+        .util-backpack-slots {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 4px; padding: 8px 10px 10px;
+            overflow-y: auto; overflow-x: hidden; flex: 1; min-height: 0;
+        }
+
+        .util-backpack-slots::-webkit-scrollbar       { width: 4px; }
+        .util-backpack-slots::-webkit-scrollbar-track { background: transparent; }
+        .util-backpack-slots::-webkit-scrollbar-thumb { background: rgba(100,120,185,0.35); border-radius: 2px; }
+
+        /* ══ DRAG GHOST ══ */
+        .drag-item {
+            position: fixed; width: 70px; height: 70px; z-index: 200;
+            opacity: 0; pointer-events: none;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(20,21,35,0.95); border: 1px solid var(--col-teal);
+            border-radius: 3px;
+        }
+
+        .drag-item > .inventory-slot-image {
+            position: relative; left: unset; top: unset; transform: none; width: 65%; height: 65%;
+        }
+
+        /* ══ FLOATING ACTION BAR ══ */
+        .actions-wrapper { display: none; }
+
+        .inventory-actions-bar {
+            position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: center; gap: 5px; z-index: 200;
+            background: rgba(14,15,26,0.97); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 4px; padding: 7px 10px;
+        }
+
+        .action-divider { width:1px; height:28px; background:rgba(255,255,255,0.07); margin:0 2px; }
+
+        #inventory-move-amount {
+            width: 62px; height: 34px;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--col-border);
+            border-radius: 2px; color: var(--col-text); font-family: var(--font-mono); font-size: 12px;
+            text-align: center; outline: none; -moz-appearance: textfield; transition: border-color 0.15s;
+        }
+
+        #inventory-move-amount::-webkit-outer-spin-button,
+        #inventory-move-amount::-webkit-inner-spin-button { -webkit-appearance: none; }
+        #inventory-move-amount:focus { border-color: rgba(0,248,185,0.4); }
+
+        .inventory-actions-btn {
+            width: 44px; height: 34px;
+            background: rgba(255,255,255,0.04); border: 1px solid var(--col-border);
+            border-radius: 2px; color: var(--col-muted); font-family: var(--font-ui); font-size: 10px;
+            letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.15s, border-color 0.15s, color 0.15s; outline: none;
+        }
+
+        .inventory-actions-btn:hover { background: var(--col-teal-dim); border-color: rgba(0,248,185,0.3); color: var(--col-teal); }
+        .inventory-actions-btn svg { width:16px; height:16px; fill:currentColor; }
+
+        #inventory-use {
+            background-image: url("./img/hand-use.png");
+            background-repeat: no-repeat; background-position: center;
+            background-size: 40%; background-color: rgba(255,255,255,0.04);
+            opacity: 0.5; transition: opacity 0.2s, background-color 0.15s, border-color 0.15s;
+        }
+        #inventory-use:hover { opacity:1; background-color:var(--col-teal-dim); border-color:rgba(0,248,185,0.3); }
+        #inventory-close { font-size:16px; color:rgba(255,255,255,0.3); }
+        #inventory-close:hover { background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.3); color:var(--col-danger); }
+        #steal-money { font-size:11px; }
+
+        /* ══ HOTBAR ══ */
+        .inventory-hotbar {
+            position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 4px; z-index: 50;
+        }
+
+        .inventory-hotbar-slot {
+            position: relative; width: 52px; height: 52px;
+            background: rgba(14,15,26,0.95); border: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 2px solid var(--col-teal); border-radius: 2px;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+            cursor: pointer; transition: background 0.15s;
+        }
+
+        .inventory-hotbar-slot:hover { background: var(--col-teal-dim); }
+        .inventory-hotbar-slot .inventory-slot-image { position:relative; left:unset; top:unset; transform:none; margin:0; width:55%; height:55%; }
+        .inventory-hotbar-slot .inventory-slot-name  { position:absolute; bottom:3px; top:unset; left:0; right:0; font-size:7px; text-align:center; width:95%; margin:0 auto; background:none; padding:0; }
+
+        /* ══ BOXBAR ══ */
+        .inventory-boxbar {
+            position: fixed; bottom: 82px; width:100vw;
+            display: flex; align-items: center; justify-content: center; z-index: 50;
+        }
+
+        .inventory-boxbar-slot {
+            display: none; width: 52px; height: 52px;
+            background: rgba(14,15,26,0.95); border: 1px solid rgba(255,255,255,0.08);
+            border-bottom: 2px solid var(--col-teal);
+            align-items: center; justify-content: center; position: relative; flex-direction: column;
+        }
+
+        .inventory-boxbar-slot > .inventory-slot-image { width:55%; height:55%; }
+        .inventory-boxbar > .inventory-boxbar-slot > .inventory-slot-text {
+            position: absolute; top:3px; left:4px;
+            font-family: var(--font-mono); font-size:8px; color:rgba(255,255,255,0.5);
+        }
+
+        /* ══ TOOLTIP ══ */
+        .inventory-slot-hover {
+            position: fixed; opacity:0; pointer-events:none;
+            min-width: 140px; max-width: 210px; padding: 10px 13px;
+            background: rgba(10,11,20,0.98); border: 1px solid rgba(0,248,185,0.2);
+            border-radius: 4px; color: var(--col-text); font-family: var(--font-ui); font-size: 12px;
+            z-index: 300; transition: opacity 0.2s;
+        }
+
+        .inventory-slot-hover > h2 { font-size:15px; font-weight:700; color:var(--col-teal); margin-bottom:4px; text-transform:capitalize; }
+        .inventory-slot-hover > .inventory-hover-info { color:var(--col-muted); font-size:10.5px; margin:2px 0; font-family:var(--font-mono); }
+
+        /* ══ LOGS ══ */
+        .logs {
+            position: fixed; left:330px; bottom:16px;
+            width:200px; max-height:90px; overflow:hidden;
+            font-family:var(--font-mono); font-size:10px; color:rgba(255,255,255,0.4);
+            pointer-events:none; z-index:50; text-shadow:0 1px 4px #000;
+        }
+
+        /* ══ HELP MENU ══ */
+        .inventory-help-menu {
+            display:none; position:fixed; right:16px; top:56px;
+            width:270px; background:rgba(14,15,26,0.98); border:1px solid rgba(255,255,255,0.08);
+            border-radius:6px; padding:14px; z-index:400;
+            font-family:var(--font-ui); font-size:12px; color:var(--col-text); line-height:1.7;
+        }
+
+        .inventory-help-menu h3 { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--col-teal); margin:10px 0 4px; }
+        .inventory-help-menu h3:first-child { margin-top:0; }
+        .inventory-help-menu ul { list-style:none; padding:0; }
+        .inventory-help-menu li { padding:1px 0; font-family:var(--font-mono); font-size:10px; color:var(--col-muted); }
+        .inventory-help-menu p  { font-size:11px; color:var(--col-muted); }
+
+        /* ══ BOTTOM BUTTONS ══ */
+        .inventory-bottom-actions {
+            position:fixed; bottom:16px; right:16px;
+            display:flex; gap:6px; z-index:50;
+        }
+
+        .inventory-bottom-actions-button {
+            width:30px; height:30px;
+            background:rgba(14,15,26,0.95); border:1px solid rgba(255,255,255,0.08);
+            border-radius:3px; color:var(--col-muted); font-family:var(--font-ui);
+            font-size:15px; font-weight:700;
+            display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.15s;
+        }
+
+        .inventory-bottom-actions-button:hover { border-color:rgba(0,248,185,0.3); color:var(--col-teal); }
+
+        /* ══ CRAFTING COMPAT ══ */
+        .inventory-craft-slots { display:flex !important; flex-direction:row !important; flex-wrap:wrap !important; gap:4px !important; grid-template-columns:unset !important; }
+        .inventory-craft-slot  { display:flex; flex-direction:row; position:relative; width:48%; min-height:80px; background:var(--col-slot); border:1px solid var(--col-border); border-radius:3px; }
+        .inventory-craft-requirements { overflow:auto; }
+        .inventory-craft-requirements::-webkit-scrollbar { display:none; }
+    </style>
+</head>
+<body>
+
+    <!-- Hotbar -->
+    <div class="inventory-hotbar"></div>
+
+    <!-- Boxbar -->
+    <div class="inventory-boxbar">
+        <div class="inventory-boxbar-slot">
+            <div class="inventory-slot-text">Added 3x</div>
+            <div class="inventory-slot-name">Sandwich</div>
+            <div class="inventory-slot-image" style="background-image:url('./images/f_sandwich.png')"></div>
+        </div>
+    </div>
+
+    <!-- ══ MAIN INVENTORY ══ -->
+    <div class="inventory-wrapper">
+
+        <div class="inventory-slot-hover"></div>
+        <div class="drag-item inventory-box-slot"></div>
+        <div class="logs"></div>
+
+        <!-- Tab bar -->
+        <div class="tab-bar">
+            <div class="tab-btn active" data-tab="ground"><span class="tab-key">Q</span>Ground</div>
+            <div class="tab-btn" data-tab="utility"><span class="tab-key">E</span>Utility</div>
+        </div>
+
+        <div class="inventory-screen">
+
+            <!-- ══ LEFT: Player + Backpack ══ -->
+            <div class="left-panel">
+
+                <!-- Player / Pocket -->
+                <div inventory-name="player" id="player-inventory" class="inv-box player-inv">
+                    <div class="inv-header">
+                        <div class="inv-header-top">
+                            <div class="inv-title-row">
+                                <div class="inv-title">Pocket</div>
+                                <div class="inv-header-meta">
+                                    <!-- lock icon -->
+                                    <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                                    <span class="w-cur">0</span>/250kg
+                                </div>
+                            </div>
+                            <button class="inv-collapse-btn" title="Collapse">&#8964;</button>
+                        </div>
+                    </div>
+                    <div class="inv-weightbar-row">
+                        <div class="weightbar"><div class="weightbar-fill" style="width:0%"></div></div>
+                    </div>
+                    <div class="inv-grid-divider"></div>
+                    <div class="inventory-box-slots">
+                        <!-- <div class="inventory-box-slot"></div><div class="inventory-box-slot"></div> -->
+                      
+                    </div>
+                </div>
+
+                <!-- Backpack (collapsable) -->
+                <div inventory-name="backpack" id="backpack-inventory" class="inv-box backpack-inv">
+                    <div class="inv-header">
+                        <div class="inv-header-top">
+                            <div class="inv-title-row">
+                                <div class="inv-title">Backpacks</div>
+                                <div class="inv-header-meta">
+                                    <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                                    <span class="w-cur">0</span>/50kg
+                                </div>
+                            </div>
+                            <button class="inv-collapse-btn" id="backpack-collapse-btn" title="Collapse">&#8964;</button>
+                        </div>
+                    </div>
+                    <div class="inv-weightbar-row">
+                        <div class="weightbar"><div class="weightbar-fill" style="width:0%"></div></div>
+                    </div>
+                    <div class="inv-grid-divider"></div>
+                    <div class="inventory-box-slots">
+                        <!-- <div class="inventory-box-slot"></div><div class="inventory-box-slot"></div> -->
+                      
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ══ RIGHT: Tabbed ══ -->
+            <div class="right-panel">
+
+                <!-- TAB: Ground -->
+                <div class="right-tab-panel active" id="tab-ground">
+                    <div inventory-name="other" id="secondary-inventory" class="inv-box ground-inv">
+                        <div class="inv-header">
+                            <div class="inv-header-top">
+                                <div class="inv-title-row">
+                                    <div class="inv-title">Ground</div>
+                                    <div class="inv-header-meta">
+                                        <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                                        <span class="w-cur">0</span>/500kg
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="inv-weightbar-row">
+                            <div class="weightbar"><div class="weightbar-fill" style="width:0%"></div></div>
+                        </div>
+                        <div class="inventory-box-cash">Je hebt <span>0</span> om te spenderen</div>
+                        <div class="inv-grid-divider"></div>
+                        <div class="inventory-box-slots">
+                            <!-- <div class="inventory-box-slot"></div><div class="inventory-box-slot"></div> -->
+                         
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: Utility -->
+                <div class="right-tab-panel" id="tab-utility">
+                    <div class="utility-panel-inner">
+
+                        <!-- Hotbar -->
+                        <div class="util-box">
+                            <div class="util-header">
+                                <div class="util-title">Hotbar</div>
+                                <div class="util-subtitle">slots 1–3</div>
+                            </div>
+                            <div class="util-hotbar-slots">
+                                <!-- <div class="util-slot hotbar-slot inventory-box-slot" data-util-slot="hotbar_1">
+                                    <span class="bind-num">1</span>
+                                    <span class="util-slot-icon">&#9670;</span>
+                                    <span class="util-slot-label">hot 1</span>
+                                </div>
+                                <div class="util-slot hotbar-slot inventory-box-slot" data-util-slot="hotbar_2">
+                                    <span class="bind-num">2</span>
+                                    <span class="util-slot-icon">&#9670;</span>
+                                    <span class="util-slot-label">hot 2</span>
+                                </div>
+                                <div class="util-slot hotbar-slot inventory-box-slot" data-util-slot="hotbar_3">
+                                    <span class="bind-num">3</span>
+                                    <span class="util-slot-icon">&#9670;</span>
+                                    <span class="util-slot-label">hot 3</span>
+                                </div> -->
+                            </div>
+                        </div>
+
+                        <!-- Weapons -->
+                        <div class="util-box">
+                            <div class="util-header">
+                                <div class="util-title">Weapons</div>
+                                <div class="util-subtitle">primary / secondary</div>
+                            </div>
+                            <div class="util-equip-grid" style="grid-template-columns:1fr 1fr;">
+                                <!-- <div class="util-slot gun-slot inventory-box-slot" data-util-slot="weapon_primary">
+                                    <svg style="width:28px;height:28px;opacity:0.1;fill:var(--col-text);" viewBox="0 0 24 24"><path d="M3 10h2V8h4v2h2V8h1l1-2h4l1 2v1h1v2h-1v4h-3l-1 2H9l-1-2H5v-3H3v-2zm5 2v2h8v-2H8z"/></svg>
+                                    <span class="util-slot-label">primary</span>
+                                </div>
+                                <div class="util-slot gun-slot inventory-box-slot" data-util-slot="weapon_secondary">
+                                    <svg style="width:22px;height:22px;opacity:0.1;fill:var(--col-text);" viewBox="0 0 24 24"><path d="M3 10h2V8h4v2h2V8h1l1-2h4l1 2v1h1v2h-1v4h-3l-1 2H9l-1-2H5v-3H3v-2zm5 2v2h8v-2H8z"/></svg>
+                                    <span class="util-slot-label">secondary</span>
+                                </div> -->
+                            </div>
+                        </div>
+
+                        <!-- Gear -->
+                        <div class="util-box">
+                            <div class="util-header">
+                                <div class="util-title">Gear</div>
+                                <div class="util-subtitle">equipped items</div>
+                            </div>
+                            <div class="util-equip-grid" style="grid-template-columns:1fr 1fr 1fr;">
+                                <!-- <div class="util-slot equip-slot inventory-box-slot" data-util-slot="phone">
+                                    <svg style="width:20px;height:20px;opacity:0.1;fill:var(--col-text);" viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+                                    <span class="util-slot-label">phone</span>
+                                </div>
+                                <div class="util-slot equip-slot armor-slot inventory-box-slot" data-util-slot="armor">
+                                    <svg style="width:22px;height:22px;opacity:0.1;fill:var(--col-text);" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                                    <span class="util-slot-label">armor</span>
+                                    <div class="armor-bar"><div class="armor-fill" style="width:0%"></div></div>
+                                </div>
+                                <div class="util-slot equip-slot inventory-box-slot" data-util-slot="parachute">
+                                    <svg style="width:22px;height:22px;opacity:0.1;fill:var(--col-text);" viewBox="0 0 24 24"><path d="M12 2C7.04 2 3 6.5 3 12h2c0-3.87 3.13-7 7-7s7 3.13 7 7h2c0-5.5-4.04-10-9-10zm-1 10l-4 8h2l1.5-3h3l1.5 3h2l-4-8h-2zm1 1.5L13.5 17h-3L12 13.5z"/></svg>
+                                    <span class="util-slot-label">chute</span>
+                                </div>
+                                <div class="util-slot equip-slot inventory-box-slot" data-util-slot="backpack">
+                                    <svg style="width:22px;height:22px;opacity:0.1;fill:var(--col-text);" viewBox="0 0 24 24"><path d="M12 2C7.04 2 3 6.5 3 12h2c0-3.87 3.13-7 7-7s7 3.13 7 7h2c0-5.5-4.04-10-9-10zm-1 10l-4 8h2l1.5-3h3l1.5 3h2l-4-8h-2zm1 1.5L13.5 17h-3L12 13.5z"/></svg>
+                                    <span class="util-slot-label">backpack</span>
+                                </div> -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div><!-- /inventory-screen -->
+
+        <!-- Help menu -->
+        <div class="inventory-help-menu">
+            <h3>Over:</h3>
+            <p>Om een volle stack te verplaatsen, zorg dat "QTY" leeg of groter is dan de stack.<br>
+            Sleep een item naar het handje om het te gebruiken.</p>
+            <h3>Keybinds:</h3>
+            <ul>
+                <li>Q — Ground tab</li>
+                <li>E — Utility tab</li>
+                <li>Shift + Click — Helft van stack</li>
+                <li>Ctrl + Click — Exact aantal</li>
+                <li>Left Click — Slepen</li>
+                <li>Middle Click — Snel gebruiken</li>
+                <li>C — Qty leegmaken</li>
+            </ul>
+            <h3>Kwaliteit:</h3>
+            <p>Items rotten weg. Rode balk = kapot.</p>
+        </div>
+
+        <div class="inventory-bottom-actions">
+            <div id="inventory-action-help" class="inventory-bottom-actions-button">?</div>
+        </div>
+
+        <!-- Floating action bar -->
+        <div class="inventory-actions-bar">
+            <input tabindex="-1" type="number" id="inventory-move-amount" max="9999" min="0" placeholder="Qty">
+            <div class="action-divider"></div>
+            <button class="inventory-actions-btn" id="inventory-use" title="Gebruik item"></button>
+            <button class="inventory-actions-btn" id="inventory-transfer" title="Verplaats">
+                <svg viewBox="0 0 24 24"><path d="M9 3L5 6.99h3V14h2V6.99h3L9 3zm7 14.01V10h-2v7.01h-3L15 21l4-3.99h-3z"/></svg>
+            </button>
+            <div class="action-divider"></div>
+            <button class="inventory-actions-btn" id="inventory-close">&#10005;</button>
+            <button class="inventory-actions-btn" id="steal-money" style="display:none;">$</button>
+        </div>
+
+    </div><!-- /inventory-wrapper -->
+
+    <script>
+        // ── Tab switching ──
+        var tabs   = document.querySelectorAll('.tab-btn');
+        var panels = document.querySelectorAll('.right-tab-panel');
+
+        function switchTab(name) {
+            tabs.forEach(function(t)   { t.classList.toggle('active', t.dataset.tab === name); });
+            panels.forEach(function(p) { p.classList.toggle('active', p.id === 'tab-' + name); });
+        }
+
+        tabs.forEach(function(btn) {
+            btn.addEventListener('click', function() { switchTab(this.dataset.tab); });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            var wrapper = document.querySelector('.inventory-wrapper');
+            if (!wrapper || wrapper.style.display === 'none') return;
+            if (e.target.tagName === 'INPUT') return;
+            if (e.key === 'q' || e.key === 'Q') switchTab('ground');
+            if (e.key === 'e' || e.key === 'E') switchTab('utility');
+        });
+
+        // ── Backpack collapse ──
+        document.getElementById('backpack-collapse-btn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            var box = document.getElementById('backpack-inventory');
+            var collapsed = box.classList.toggle('collapsed');
+            this.innerHTML = collapsed ? '&#8963;' : '&#8964;';
+            this.title = collapsed ? 'Expand' : 'Collapse';
+        });
+
+        // ── Generic collapse for any drawer header chevron ──
+        document.querySelectorAll('.inv-collapse-btn').forEach(function(btn) {
+            if (btn.id === 'backpack-collapse-btn') return;
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var box = this.closest('.inv-box');
+                var collapsed = box.classList.toggle('collapsed');
+                this.innerHTML = collapsed ? '&#8963;' : '&#8964;';
+            });
+        });
+    </script>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/main.js"></script>
+    <script src="./js/utils.js"></script>
+    <script src="./js/draghandler.js"></script>
+</body>
+</html>
+
+add a example item in one of the slots of the player using the css classes in the code
